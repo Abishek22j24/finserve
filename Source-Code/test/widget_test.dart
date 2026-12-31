@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:household_food_cost_ratio/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('Home screen renders app title and domain', (tester) async {
+    await tester.pumpWidget(const HouseholdFoodCostRatioApp());
+
+    expect(find.text('Household Food Cost Ratio'), findsWidgets);
+    expect(find.text('Finance'), findsOneWidget);
   });
 }
