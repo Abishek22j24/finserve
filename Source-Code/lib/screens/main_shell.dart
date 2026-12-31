@@ -38,6 +38,12 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  void _handleHistoryChanged() {
+    setState(() {
+      _dashboardRefreshTrigger++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = [
@@ -46,7 +52,10 @@ class _MainShellState extends State<MainShell> {
         refreshTrigger: _dashboardRefreshTrigger,
       ),
       CalculateScreen(onCalculationSaved: _handleCalculationSaved),
-      HistoryScreen(refreshTrigger: _historyRefreshTrigger),
+      HistoryScreen(
+        refreshTrigger: _historyRefreshTrigger,
+        onHistoryChanged: _handleHistoryChanged,
+      ),
       const AboutScreen(),
     ];
 

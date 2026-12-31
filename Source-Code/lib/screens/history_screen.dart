@@ -4,6 +4,7 @@ import '../models/food_cost_interpretation.dart';
 import '../models/food_cost_record.dart';
 import '../services/database_service.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/confirmation_dialog.dart';
 import '../widgets/empty_state_widget.dart';
 import '../widgets/secondary_button.dart';
 import '../widgets/section_heading.dart';
@@ -15,10 +16,16 @@ class HistoryScreen extends StatefulWidget {
     super.key,
     this.refreshTrigger = 0,
     this.onLoadCalculations,
+    this.onDeleteCalculation,
+    this.onClearAll,
+    this.onHistoryChanged,
   });
 
   final int refreshTrigger;
   final Future<List<FoodCostRecord>> Function()? onLoadCalculations;
+  final Future<int> Function(int id)? onDeleteCalculation;
+  final Future<int> Function()? onClearAll;
+  final VoidCallback? onHistoryChanged;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -74,6 +81,80 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  Future<void> _handleDeleteRecord(FoodCostRecord record) async {
+    final id = record.id;
+    if (id == null) return;
+
+    final confirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Delete Calculation?',
+      message:
+          'This will permanently remove this saved food cost calculation.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final deleteFn =
+        widget.onDeleteCalculation ?? DatabaseService.instance.deleteCalculation;
+
+    try {
+      await deleteFn(id);
+      if (!mounted) return;
+      await _loadHistory();
+      if (!mounted) return;
+      widget.onHistoryChanged?.call();
+      _showSnackBar('Calculation deleted.');
+    } on AppDatabaseException catch (e) {
+      if (!mounted) return;
+      _showSnackBar(e.message, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      _showSnackBar('Failed to delete calculation.', isError: true);
+    }
+  }
+
+  Future<void> _handleClearAll() async {
+    final confirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Clear All History?',
+      message:
+          'This will permanently delete all saved food cost calculations.',
+      confirmLabel: 'Clear All',
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final clearFn =
+        widget.onClearAll ?? DatabaseService.instance.deleteAllCalculations;
+
+    try {
+      await clearFn();
+      if (!mounted) return;
+      await _loadHistory();
+      if (!mounted) return;
+      widget.onHistoryChanged?.call();
+      _showSnackBar('All calculation history cleared.');
+    } on AppDatabaseException catch (e) {
+      if (!mounted) return;
+      _showSnackBar(e.message, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      _showSnackBar('Failed to clear calculation history.', isError: true);
+    }
+  }
+
+  void _showSnackBar(String message, {bool isError = false}) {
+    final colors = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? colors.error : null,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   void _openRecordDetails(FoodCostRecord record) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -92,6 +173,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return RefreshIndicator(
       onRefresh: _loadHistory,
       child: ListView(
@@ -101,10 +184,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
           SectionHeading(
             title: 'Calculation History',
             subtitle: 'Saved monthly food expenditure records (newest first)',
-            trailing: IconButton(
-              tooltip: 'Refresh history',
-              onPressed: _isLoading ? null : _loadHistory,
-              icon: const Icon(Icons.refresh_outlined),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_records.isNotEmpty && !_isLoading)
+                  TextButton.icon(
+                    onPressed: _handleClearAll,
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.error,
+                    ),
+                    icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+                    label: const Text('Clear All'),
+                  ),
+                IconButton(
+                  tooltip: 'Refresh history',
+                  onPressed: _isLoading ? null : _loadHistory,
+                  icon: const Icon(Icons.refresh_outlined),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -130,6 +227,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
               _HistoryRecordCard(
                 record: _records[i],
                 onTap: () => _openRecordDetails(_records[i]),
+                onDelete: _records[i].id != null
+                    ? () => _handleDeleteRecord(_records[i])
+                    : null,
               ),
               if (i < _records.length - 1) const SizedBox(height: AppSpacing.md),
             ],
@@ -143,10 +243,12 @@ class _HistoryRecordCard extends StatelessWidget {
   const _HistoryRecordCard({
     required this.record,
     required this.onTap,
+    this.onDelete,
   });
 
   final FoodCostRecord record;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
   static const _months = [
     'Jan',
@@ -237,6 +339,19 @@ class _HistoryRecordCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onDelete != null) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    IconButton(
+                      tooltip: 'Delete record',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: onDelete,
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
