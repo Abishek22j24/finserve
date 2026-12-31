@@ -1,0 +1,290 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_spacing.dart';
+import '../theme/app_theme.dart';
+import '../widgets/financial_summary_card.dart';
+import '../widgets/primary_button.dart';
+import '../widgets/section_heading.dart';
+
+/// Dedicated screen displaying the detailed food cost ratio calculation result.
+class CalculationResultScreen extends StatelessWidget {
+  const CalculationResultScreen({
+    super.key,
+    required this.monthlyIncome,
+    required this.groceryExpenses,
+    required this.diningExpenses,
+    required this.totalFoodExpenditure,
+    required this.foodCostRatio,
+    required this.remainingIncome,
+    this.onBackToCalculate,
+  });
+
+  final double monthlyIncome;
+  final double groceryExpenses;
+  final double diningExpenses;
+  final double totalFoodExpenditure;
+  final double foodCostRatio;
+  final double remainingIncome;
+  final VoidCallback? onBackToCalculate;
+
+  String _formatInr(double amount) => '₹${amount.toStringAsFixed(2)}';
+
+  String _formatRatio(double ratio) => '${ratio.toStringAsFixed(1)}%';
+
+  String _ratioLabel(double ratio) {
+    if (ratio <= 15) return 'Low Spend';
+    if (ratio <= 30) return 'Balanced';
+    return 'High Spend';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final clampedProgress = (foodCostRatio / 100).clamp(0.0, 1.0);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Calculation Result'),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 840),
+            child: ListView(
+              padding: AppSpacing.pagePadding,
+              children: [
+                _PrimaryRatioHeroCard(
+                  ratioText: _formatRatio(foodCostRatio),
+                  statusLabel: _ratioLabel(foodCostRatio),
+                  progress: clampedProgress,
+                  totalFoodText: _formatInr(totalFoodExpenditure),
+                  incomeText: _formatInr(monthlyIncome),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeading(
+                  title: 'Summary',
+                  subtitle: 'Key monthly food spending totals',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isWide = constraints.maxWidth >= 560;
+                    final totalCard = FinancialSummaryCard(
+                      title: 'Total Food Expenditure',
+                      value: _formatInr(totalFoodExpenditure),
+                      subtitle: 'Groceries + Dining combined',
+                      icon: Icons.restaurant_menu_outlined,
+                      accentColor: colors.secondary,
+                    );
+                    final remainingCard = FinancialSummaryCard(
+                      title: 'Remaining Income',
+                      value: _formatInr(remainingIncome),
+                      subtitle: 'Available after food costs',
+                      icon: Icons.savings_outlined,
+                      accentColor: remainingIncome >= 0
+                          ? colors.primary
+                          : colors.error,
+                    );
+
+                    if (!isWide) {
+                      return Column(
+                        children: [
+                          totalCard,
+                          const SizedBox(height: AppSpacing.md),
+                          remainingCard,
+                        ],
+                      );
+                    }
+
+                    return IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: totalCard),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(child: remainingCard),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeading(
+                  title: 'Expense Breakdown',
+                  subtitle: 'Detailed income and food category values',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Card(
+                  child: Padding(
+                    padding: AppSpacing.cardPadding,
+                    child: Column(
+                      children: [
+                        _BreakdownRow(
+                          icon: Icons.account_balance_outlined,
+                          label: 'Monthly Income',
+                          value: _formatInr(monthlyIncome),
+                        ),
+                        const Divider(),
+                        _BreakdownRow(
+                          icon: Icons.local_grocery_store_outlined,
+                          label: 'Grocery Expenses',
+                          value: _formatInr(groceryExpenses),
+                        ),
+                        const Divider(),
+                        _BreakdownRow(
+                          icon: Icons.restaurant_outlined,
+                          label: 'Dining Expenses',
+                          value: _formatInr(diningExpenses),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(
+                  label: 'Back to Calculator',
+                  icon: Icons.arrow_back_outlined,
+                  onPressed:
+                      onBackToCalculate ?? () => Navigator.of(context).maybePop(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrimaryRatioHeroCard extends StatelessWidget {
+  const _PrimaryRatioHeroCard({
+    required this.ratioText,
+    required this.statusLabel,
+    required this.progress,
+    required this.totalFoodText,
+    required this.incomeText,
+  });
+
+  final String ratioText;
+  final String statusLabel;
+  final double progress;
+  final String totalFoodText;
+  final String incomeText;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppTheme.deepBlue, AppTheme.teal],
+        ),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.deepBlue.withValues(alpha: 0.22),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Food Cost Ratio',
+                style: textTheme.titleMedium?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.9),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm + 2,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                ),
+                child: Text(
+                  statusLabel,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            ratioText,
+            style: textTheme.displaySmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            '$totalFoodText spent out of $incomeText monthly income',
+            style: textTheme.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.88),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BreakdownRow extends StatelessWidget {
+  const _BreakdownRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: colors.primary),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Text(label, style: theme.textTheme.bodyLarge),
+        ),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+}
