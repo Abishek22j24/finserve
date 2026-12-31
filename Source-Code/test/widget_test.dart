@@ -16,6 +16,12 @@ void main() {
     expect(find.text('History'), findsOneWidget);
     expect(find.text('About'), findsOneWidget);
     expect(find.text('Monthly Snapshot'), findsOneWidget);
+    expect(find.text('Monthly Household Income'), findsOneWidget);
+    expect(find.text('Total Food Expenditure'), findsOneWidget);
+    expect(find.text('Food Cost Ratio'), findsOneWidget);
+    expect(find.text('Remaining Income'), findsOneWidget);
+    expect(find.text(r'$0.00'), findsNWidgets(3));
+    expect(find.text('0.0%'), findsOneWidget);
 
     await tester.tap(find.text('Calculate'));
     await tester.pump();
@@ -32,5 +38,11 @@ void main() {
     await tester.tap(find.text('Dashboard'));
     await tester.pump();
     expect(find.text('Monthly Snapshot'), findsOneWidget);
+    expect(find.text('Monthly Household Income'), findsOneWidget);
+    expect(find.text('Total Food Expenditure'), findsOneWidget);
+    expect(find.text('Food Cost Ratio'), findsOneWidget);
+    expect(find.text('Remaining Income'), findsOneWidget);
+    expect(find.text(r'$0.00'), findsNWidgets(3));
+    expect(find.text('0.0%'), findsOneWidget);
   });
 }
