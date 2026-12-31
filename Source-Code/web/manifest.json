@@ -1,11 +1,11 @@
 {
-    "name": "Household Food Cost Ratio",
-    "short_name": "Food Cost Ratio",
+    "name": "finserve",
+    "short_name": "finserve",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Household Food Cost Ratio - Finance mobile application.",
+    "description": "finserve - Household Food Cost Ratio Finance application.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

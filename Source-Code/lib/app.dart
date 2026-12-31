@@ -1,15 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'core/app_constants.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
 
-class HouseholdFoodCostRatioApp extends StatelessWidget {
-  const HouseholdFoodCostRatioApp({super.key});
+class FinserveApp extends StatelessWidget {
+  const FinserveApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Household Food Cost Ratio',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

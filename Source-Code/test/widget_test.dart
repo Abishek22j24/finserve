@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:household_food_cost_ratio/app.dart';
+import 'package:finserve/app.dart';
 
 void main() {
-  testWidgets('Home screen renders app title and domain', (tester) async {
-    await tester.pumpWidget(const HouseholdFoodCostRatioApp());
+  testWidgets('Home screen renders finserve app title and domain', (tester) async {
+    await tester.pumpWidget(const FinserveApp());
 
-    expect(find.text('Household Food Cost Ratio'), findsWidgets);
+    expect(find.text('finserve'), findsOneWidget);
+    expect(find.text('Household Food Cost Ratio'), findsOneWidget);
     expect(find.text('Finance'), findsOneWidget);
   });
 }
