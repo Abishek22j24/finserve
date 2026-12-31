@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/app_constants.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell.dart';
 import 'theme/app_theme.dart';
 
 class FinserveApp extends StatelessWidget {
@@ -15,7 +15,7 @@ class FinserveApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const HomeScreen(),
+      home: const MainShell(),
     );
   }
 }
