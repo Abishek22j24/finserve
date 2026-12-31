@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
@@ -20,15 +21,27 @@ class _CalculateScreenState extends State<CalculateScreen> {
   final _groceriesController = TextEditingController();
   final _diningController = TextEditingController();
 
+  final _incomeFocus = FocusNode();
+  final _groceriesFocus = FocusNode();
+  final _diningFocus = FocusNode();
+
+  static final List<TextInputFormatter> _currencyFormatters = [
+    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+  ];
+
   @override
   void dispose() {
     _incomeController.dispose();
     _groceriesController.dispose();
     _diningController.dispose();
+    _incomeFocus.dispose();
+    _groceriesFocus.dispose();
+    _diningFocus.dispose();
     super.dispose();
   }
 
   void _handleReset() {
+    FocusScope.of(context).unfocus();
     _formKey.currentState?.reset();
     _incomeController.clear();
     _groceriesController.clear();
@@ -37,112 +50,128 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: AppSpacing.pagePadding,
-      children: [
-        const SectionHeading(
-          title: 'Food Cost Calculator',
-          subtitle:
-              'Enter your monthly household income and food expenses to calculate your ratio',
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Card(
-          child: Padding(
-            padding: AppSpacing.cardPadding,
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppTextField(
-                    controller: _incomeController,
-                    label: 'Monthly Household Income',
-                    hint: '0.00',
-                    helperText: 'Total net monthly income for your household',
-                    prefixText: r'$ ',
-                    prefixIcon: Icons.account_balance_outlined,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    controller: _groceriesController,
-                    label: 'Grocery Expenses',
-                    hint: '0.00',
-                    helperText:
-                        'Supermarkets, produce, and household food supplies',
-                    prefixText: r'$ ',
-                    prefixIcon: Icons.local_grocery_store_outlined,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    controller: _diningController,
-                    label: 'Dining Expenses',
-                    hint: '0.00',
-                    helperText: 'Restaurants, takeout, cafes, and delivery',
-                    prefixText: r'$ ',
-                    prefixIcon: Icons.restaurant_outlined,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    textInputAction: TextInputAction.done,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isWide = constraints.maxWidth >= 420;
-                      if (isWide) {
-                        return Row(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: ListView(
+        padding: AppSpacing.pagePadding,
+        children: [
+          const SectionHeading(
+            title: 'Food Cost Calculator',
+            subtitle:
+                'Enter your monthly household income and food expenses to calculate your ratio',
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Card(
+            child: Padding(
+              padding: AppSpacing.cardPadding,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppTextField(
+                      controller: _incomeController,
+                      focusNode: _incomeFocus,
+                      label: 'Monthly Household Income',
+                      hint: 'e.g. 75000.00',
+                      helperText: 'Total net monthly income for your household',
+                      prefixText: '₹ ',
+                      prefixIcon: Icons.account_balance_outlined,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: _currencyFormatters,
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) =>
+                          FocusScope.of(context).requestFocus(_groceriesFocus),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppTextField(
+                      controller: _groceriesController,
+                      focusNode: _groceriesFocus,
+                      label: 'Grocery Expenses',
+                      hint: 'e.g. 12000.00',
+                      helperText:
+                          'Supermarkets, produce, and household food supplies',
+                      prefixText: '₹ ',
+                      prefixIcon: Icons.local_grocery_store_outlined,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: _currencyFormatters,
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) =>
+                          FocusScope.of(context).requestFocus(_diningFocus),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppTextField(
+                      controller: _diningController,
+                      focusNode: _diningFocus,
+                      label: 'Dining Expenses',
+                      hint: 'e.g. 4500.00',
+                      helperText: 'Restaurants, takeout, cafes, and delivery',
+                      prefixText: '₹ ',
+                      prefixIcon: Icons.restaurant_outlined,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: _currencyFormatters,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) =>
+                          FocusScope.of(context).unfocus(),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 420;
+                        if (isWide) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: PrimaryButton(
+                                  label: 'Calculate',
+                                  icon: Icons.calculate_outlined,
+                                  onPressed: () {},
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: SecondaryButton(
+                                  label: 'Reset',
+                                  icon: Icons.refresh_outlined,
+                                  isFullWidth: true,
+                                  onPressed: _handleReset,
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              flex: 2,
-                              child: PrimaryButton(
-                                label: 'Calculate',
-                                icon: Icons.calculate_outlined,
-                                onPressed: () {},
-                              ),
+                            PrimaryButton(
+                              label: 'Calculate',
+                              icon: Icons.calculate_outlined,
+                              onPressed: () {},
                             ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: SecondaryButton(
-                                label: 'Reset',
-                                icon: Icons.refresh_outlined,
-                                isFullWidth: true,
-                                onPressed: _handleReset,
-                              ),
+                            const SizedBox(height: AppSpacing.sm),
+                            SecondaryButton(
+                              label: 'Reset',
+                              icon: Icons.refresh_outlined,
+                              isFullWidth: true,
+                              onPressed: _handleReset,
                             ),
                           ],
                         );
-                      }
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PrimaryButton(
-                            label: 'Calculate',
-                            icon: Icons.calculate_outlined,
-                            onPressed: () {},
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          SecondaryButton(
-                            label: 'Reset',
-                            icon: Icons.refresh_outlined,
-                            isFullWidth: true,
-                            onPressed: _handleReset,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

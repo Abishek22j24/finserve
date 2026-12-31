@@ -29,6 +29,7 @@ void main() {
     expect(find.text('Monthly Household Income'), findsWidgets);
     expect(find.text('Grocery Expenses'), findsOneWidget);
     expect(find.text('Dining Expenses'), findsOneWidget);
+    expect(find.text('₹ '), findsNWidgets(3));
     expect(find.text('Reset'), findsOneWidget);
 
     await tester.tap(find.text('History'));

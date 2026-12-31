@@ -6,6 +6,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
     this.controller,
+    this.focusNode,
     this.label,
     this.hint,
     this.helperText,
@@ -16,6 +17,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.validator,
     this.onChanged,
+    this.onFieldSubmitted,
     this.textInputAction,
     this.enabled = true,
     this.maxLines = 1,
@@ -23,6 +25,7 @@ class AppTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? label;
   final String? hint;
   final String? helperText;
@@ -33,6 +36,7 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onFieldSubmitted;
   final TextInputAction? textInputAction;
   final bool enabled;
   final int maxLines;
@@ -42,10 +46,12 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      focusNode: focusNode,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       validator: validator,
       onChanged: onChanged,
+      onFieldSubmitted: onFieldSubmitted,
       textInputAction: textInputAction,
       enabled: enabled,
       maxLines: maxLines,
