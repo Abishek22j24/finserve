@@ -47,7 +47,7 @@ void main() {
 
     await tester.tap(find.text('About'));
     await tester.pump();
-    expect(find.text('Formula'), findsOneWidget);
+    expect(find.text('Project Overview'), findsOneWidget);
 
     await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();
