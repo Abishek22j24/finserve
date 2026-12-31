@@ -5,6 +5,7 @@ import '../models/food_cost_record.dart';
 import '../services/database_service.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../widgets/expense_donut_chart_card.dart';
 import '../widgets/financial_summary_card.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/secondary_button.dart';
@@ -217,6 +218,11 @@ class _CalculationResultScreenState extends State<CalculationResultScreen> {
                 const SectionHeading(
                   title: 'Expense Breakdown',
                   subtitle: 'Detailed income and food category values',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ExpenseDonutChartCard(
+                  groceryExpenses: widget.groceryExpenses,
+                  diningExpenses: widget.diningExpenses,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Card(

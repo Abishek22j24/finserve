@@ -45,7 +45,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Total Food Expenditure'), findsOneWidget);
-    expect(find.text('₹12000.00'), findsOneWidget);
+    expect(find.text('₹12000.00'), findsWidgets);
 
     expect(find.text('Remaining Income'), findsOneWidget);
     expect(find.text('₹38000.00'), findsOneWidget);
@@ -60,11 +60,11 @@ void main() {
     expect(find.text('Monthly Income'), findsOneWidget);
     expect(find.text('₹50000.00'), findsOneWidget);
 
-    expect(find.text('Grocery Expenses'), findsOneWidget);
-    expect(find.text('₹8000.00'), findsOneWidget);
+    expect(find.text('Grocery Expenses'), findsWidgets);
+    expect(find.text('₹8000.00'), findsWidgets);
 
-    expect(find.text('Dining Expenses'), findsOneWidget);
-    expect(find.text('₹4000.00'), findsOneWidget);
+    expect(find.text('Dining Expenses'), findsWidgets);
+    expect(find.text('₹4000.00'), findsWidgets);
 
     await tester.tap(find.text('Back to Calculator'));
     expect(returned, isTrue);

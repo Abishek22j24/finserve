@@ -33,7 +33,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('₹12000.00'), findsOneWidget);
+    expect(find.text('₹12000.00'), findsWidgets);
     expect(find.text('₹38000.00'), findsOneWidget);
 
     await tester.scrollUntilVisible(
@@ -44,8 +44,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('₹50000.00'), findsOneWidget);
-    expect(find.text('₹8000.00'), findsOneWidget);
-    expect(find.text('₹4000.00'), findsOneWidget);
+    expect(find.text('₹8000.00'), findsWidgets);
+    expect(find.text('₹4000.00'), findsWidgets);
 
     await tester.tap(find.text('Back to Calculator'));
     await tester.pumpAndSettle();
