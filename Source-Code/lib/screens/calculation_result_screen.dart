@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/food_cost_interpretation.dart';
+import '../models/food_cost_record.dart';
+import '../services/database_service.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/financial_summary_card.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/secondary_button.dart';
 import '../widgets/section_heading.dart';
 
 /// Dedicated screen displaying the detailed food cost ratio calculation result.
-class CalculationResultScreen extends StatelessWidget {
+class CalculationResultScreen extends StatefulWidget {
   const CalculationResultScreen({
     super.key,
     required this.monthlyIncome,
@@ -18,6 +21,7 @@ class CalculationResultScreen extends StatelessWidget {
     required this.foodCostRatio,
     required this.remainingIncome,
     this.onBackToCalculate,
+    this.onSaveRecord,
   });
 
   final double monthlyIncome;
@@ -27,6 +31,16 @@ class CalculationResultScreen extends StatelessWidget {
   final double foodCostRatio;
   final double remainingIncome;
   final VoidCallback? onBackToCalculate;
+  final Future<int> Function(FoodCostRecord record)? onSaveRecord;
+
+  @override
+  State<CalculationResultScreen> createState() =>
+      _CalculationResultScreenState();
+}
+
+class _CalculationResultScreenState extends State<CalculationResultScreen> {
+  bool _isSaving = false;
+  bool _isSaved = false;
 
   String _formatInr(double amount) => '₹${amount.toStringAsFixed(2)}';
 
@@ -58,12 +72,65 @@ class CalculationResultScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _handleSave() async {
+    if (_isSaving || _isSaved) return;
+
+    setState(() => _isSaving = true);
+
+    final record = FoodCostRecord(
+      monthlyIncome: widget.monthlyIncome,
+      groceryExpenses: widget.groceryExpenses,
+      diningExpenses: widget.diningExpenses,
+      totalFoodExpenditure: widget.totalFoodExpenditure,
+      foodCostRatio: widget.foodCostRatio,
+      remainingIncome: widget.remainingIncome,
+      calculatedAt: DateTime.now(),
+    );
+
+    final saveFn =
+        widget.onSaveRecord ?? DatabaseService.instance.insertCalculation;
+
+    try {
+      await saveFn(record);
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _isSaved = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Calculation saved to history.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } on AppDatabaseException catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      _showErrorSnackBar(e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      _showErrorSnackBar('Unable to save calculation. Please try again.');
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    final colors = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: colors.error,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final clampedProgress = (foodCostRatio / 100).clamp(0.0, 1.0);
-    final interpretation = FoodCostInterpretation.fromRatio(foodCostRatio);
+    final colors = Theme.of(context).colorScheme;
+    final clampedProgress = (widget.foodCostRatio / 100).clamp(0.0, 1.0);
+    final interpretation =
+        FoodCostInterpretation.fromRatio(widget.foodCostRatio);
     final indicatorColor = _indicatorColor(interpretation.level, colors);
     final indicatorIcon = _indicatorIcon(interpretation.level);
 
@@ -79,11 +146,11 @@ class CalculationResultScreen extends StatelessWidget {
               padding: AppSpacing.pagePadding,
               children: [
                 _PrimaryRatioHeroCard(
-                  ratioText: _formatRatio(foodCostRatio),
+                  ratioText: _formatRatio(widget.foodCostRatio),
                   statusLabel: interpretation.category,
                   progress: clampedProgress,
-                  totalFoodText: _formatInr(totalFoodExpenditure),
-                  incomeText: _formatInr(monthlyIncome),
+                  totalFoodText: _formatInr(widget.totalFoodExpenditure),
+                  incomeText: _formatInr(widget.monthlyIncome),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 const SectionHeading(
@@ -107,17 +174,17 @@ class CalculationResultScreen extends StatelessWidget {
                     final isWide = constraints.maxWidth >= 560;
                     final totalCard = FinancialSummaryCard(
                       title: 'Total Food Expenditure',
-                      value: _formatInr(totalFoodExpenditure),
+                      value: _formatInr(widget.totalFoodExpenditure),
                       subtitle: 'Groceries + Dining combined',
                       icon: Icons.restaurant_menu_outlined,
                       accentColor: colors.secondary,
                     );
                     final remainingCard = FinancialSummaryCard(
                       title: 'Remaining Income',
-                      value: _formatInr(remainingIncome),
+                      value: _formatInr(widget.remainingIncome),
                       subtitle: 'Available after food costs',
                       icon: Icons.savings_outlined,
-                      accentColor: remainingIncome >= 0
+                      accentColor: widget.remainingIncome >= 0
                           ? colors.primary
                           : colors.error,
                     );
@@ -158,19 +225,19 @@ class CalculationResultScreen extends StatelessWidget {
                         _BreakdownRow(
                           icon: Icons.account_balance_outlined,
                           label: 'Monthly Income',
-                          value: _formatInr(monthlyIncome),
+                          value: _formatInr(widget.monthlyIncome),
                         ),
                         const Divider(),
                         _BreakdownRow(
                           icon: Icons.local_grocery_store_outlined,
                           label: 'Grocery Expenses',
-                          value: _formatInr(groceryExpenses),
+                          value: _formatInr(widget.groceryExpenses),
                         ),
                         const Divider(),
                         _BreakdownRow(
                           icon: Icons.restaurant_outlined,
                           label: 'Dining Expenses',
-                          value: _formatInr(diningExpenses),
+                          value: _formatInr(widget.diningExpenses),
                         ),
                       ],
                     ),
@@ -178,10 +245,20 @@ class CalculationResultScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 PrimaryButton(
+                  label: _isSaved ? 'Saved' : 'Save Calculation',
+                  icon: _isSaved
+                      ? Icons.check_circle_outline
+                      : Icons.bookmark_add_outlined,
+                  isLoading: _isSaving,
+                  onPressed: _isSaved ? null : _handleSave,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SecondaryButton(
                   label: 'Back to Calculator',
                   icon: Icons.arrow_back_outlined,
-                  onPressed:
-                      onBackToCalculate ?? () => Navigator.of(context).maybePop(),
+                  isFullWidth: true,
+                  onPressed: widget.onBackToCalculate ??
+                      () => Navigator.of(context).maybePop(),
                 ),
               ],
             ),
