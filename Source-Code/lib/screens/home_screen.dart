@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
+import '../theme/app_spacing.dart';
 import '../widgets/domain_overview_card.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class HomeScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: const Padding(
-              padding: EdgeInsets.all(24),
+              padding: AppSpacing.pagePadding,
               child: DomainOverviewCard(
                 domain: AppConstants.domain,
                 title: AppConstants.appSubtitle,

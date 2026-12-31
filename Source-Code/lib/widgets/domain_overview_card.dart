@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_spacing.dart';
+
 class DomainOverviewCard extends StatelessWidget {
   const DomainOverviewCard({
     super.key,
@@ -18,9 +20,8 @@ class DomainOverviewCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Card(
-      color: colors.surfaceContainerLow,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: AppSpacing.cardPadding,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,19 +34,15 @@ class DomainOverviewCard extends StatelessWidget {
               ),
               label: Text(domain),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             Text(
               title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.headlineSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               description,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: theme.textTheme.bodyMedium,
             ),
           ],
         ),
