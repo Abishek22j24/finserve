@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:finserve/app.dart';
 
@@ -31,6 +32,13 @@ void main() {
     expect(find.text('Dining Expenses'), findsOneWidget);
     expect(find.text('₹ '), findsNWidgets(3));
     expect(find.text('Reset'), findsOneWidget);
+
+    final calculateButton = find.widgetWithText(FilledButton, 'Calculate');
+    await tester.ensureVisible(calculateButton);
+    await tester.tap(calculateButton);
+    await tester.pump();
+    expect(find.text('Monthly household income is required.'), findsOneWidget);
+    expect(find.text('Calculation Result'), findsNothing);
 
     await tester.tap(find.text('History'));
     await tester.pump();

@@ -1,11 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/food_cost_calculator_service.dart';
 import '../theme/app_spacing.dart';
+import '../utils/input_validators.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/secondary_button.dart';
 import '../widgets/section_heading.dart';
+import 'calculation_result_screen.dart';
 
 /// Main food cost calculation form screen.
 class CalculateScreen extends StatefulWidget {
@@ -24,6 +27,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
   final _incomeFocus = FocusNode();
   final _groceriesFocus = FocusNode();
   final _diningFocus = FocusNode();
+  final _calculatorService = const FoodCostCalculatorService();
 
   static final List<TextInputFormatter> _currencyFormatters = [
     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
@@ -48,6 +52,32 @@ class _CalculateScreenState extends State<CalculateScreen> {
     _diningController.clear();
   }
 
+  void _handleCalculate() {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    final result = _calculatorService.calculate(
+      monthlyIncome: InputValidators.parseAmount(_incomeController.text),
+      groceryExpenses: InputValidators.parseAmount(_groceriesController.text),
+      diningExpenses: InputValidators.parseAmount(_diningController.text),
+    );
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CalculationResultScreen(
+          monthlyIncome: result.monthlyIncome,
+          groceryExpenses: result.groceryExpenses,
+          diningExpenses: result.diningExpenses,
+          totalFoodExpenditure: result.totalFoodExpenditure,
+          foodCostRatio: result.foodCostRatio,
+          remainingIncome: result.remainingIncome,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -67,6 +97,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
               padding: AppSpacing.cardPadding,
               child: Form(
                 key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -81,6 +112,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: _currencyFormatters,
+                      validator: InputValidators.validateMonthlyIncome,
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) =>
                           FocusScope.of(context).requestFocus(_groceriesFocus),
@@ -98,6 +130,10 @@ class _CalculateScreenState extends State<CalculateScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: _currencyFormatters,
+                      validator: (value) => InputValidators.validateExpense(
+                        value,
+                        fieldName: 'Grocery expenses',
+                      ),
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) =>
                           FocusScope.of(context).requestFocus(_diningFocus),
@@ -114,6 +150,10 @@ class _CalculateScreenState extends State<CalculateScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: _currencyFormatters,
+                      validator: (value) => InputValidators.validateExpense(
+                        value,
+                        fieldName: 'Dining expenses',
+                      ),
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) =>
                           FocusScope.of(context).unfocus(),
@@ -130,7 +170,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                                 child: PrimaryButton(
                                   label: 'Calculate',
                                   icon: Icons.calculate_outlined,
-                                  onPressed: () {},
+                                  onPressed: _handleCalculate,
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
@@ -152,7 +192,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                             PrimaryButton(
                               label: 'Calculate',
                               icon: Icons.calculate_outlined,
-                              onPressed: () {},
+                              onPressed: _handleCalculate,
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             SecondaryButton(
