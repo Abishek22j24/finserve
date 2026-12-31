@@ -26,6 +26,10 @@ void main() {
     await tester.tap(find.text('Calculate'));
     await tester.pump();
     expect(find.text('Food Cost Calculator'), findsOneWidget);
+    expect(find.text('Monthly Household Income'), findsWidgets);
+    expect(find.text('Grocery Expenses'), findsOneWidget);
+    expect(find.text('Dining Expenses'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
 
     await tester.tap(find.text('History'));
     await tester.pump();
