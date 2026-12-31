@@ -28,6 +28,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
   final _groceriesFocus = FocusNode();
   final _diningFocus = FocusNode();
   final _calculatorService = const FoodCostCalculatorService();
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   static final List<TextInputFormatter> _currencyFormatters = [
     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
@@ -46,15 +47,21 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
   void _handleReset() {
     FocusScope.of(context).unfocus();
-    _formKey.currentState?.reset();
     _incomeController.clear();
     _groceriesController.clear();
     _diningController.clear();
+    _formKey.currentState?.reset();
+    setState(() {
+      _autovalidateMode = AutovalidateMode.disabled;
+    });
   }
 
   void _handleCalculate() {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(() {
+        _autovalidateMode = AutovalidateMode.onUserInteraction;
+      });
       return;
     }
 
@@ -97,7 +104,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
               padding: AppSpacing.cardPadding,
               child: Form(
                 key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
+                autovalidateMode: _autovalidateMode,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
