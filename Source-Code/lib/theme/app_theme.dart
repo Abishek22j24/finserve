@@ -17,18 +17,19 @@ abstract final class AppTheme {
   static const Color darkOutline = Color(0xFF2B3B55);
 
   static ThemeData get light {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: deepBlue,
-      brightness: Brightness.light,
-      primary: deepBlue,
-      secondary: teal,
-      surface: lightSurface,
-    ).copyWith(
-      surfaceContainerLowest: lightSurface,
-      surfaceContainerLow: lightSurface,
-      surfaceContainer: lightSurfaceVariant,
-      outlineVariant: lightOutline,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: deepBlue,
+          brightness: Brightness.light,
+          primary: deepBlue,
+          secondary: teal,
+          surface: lightSurface,
+        ).copyWith(
+          surfaceContainerLowest: lightSurface,
+          surfaceContainerLow: lightSurface,
+          surfaceContainer: lightSurfaceVariant,
+          outlineVariant: lightOutline,
+        );
 
     return _buildTheme(
       colorScheme: colorScheme,
@@ -37,17 +38,18 @@ abstract final class AppTheme {
   }
 
   static ThemeData get dark {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: deepBlue,
-      brightness: Brightness.dark,
-      secondary: const Color(0xFF2DD4BF),
-      surface: darkSurface,
-    ).copyWith(
-      surfaceContainerLowest: darkBackground,
-      surfaceContainerLow: darkSurface,
-      surfaceContainer: darkSurfaceVariant,
-      outlineVariant: darkOutline,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: deepBlue,
+          brightness: Brightness.dark,
+          secondary: const Color(0xFF2DD4BF),
+          surface: darkSurface,
+        ).copyWith(
+          surfaceContainerLowest: darkBackground,
+          surfaceContainerLow: darkSurface,
+          surfaceContainer: darkSurfaceVariant,
+          outlineVariant: darkOutline,
+        );
 
     return _buildTheme(
       colorScheme: colorScheme,
@@ -66,11 +68,13 @@ abstract final class AppTheme {
 
     final textTheme = baseTextTheme.copyWith(
       headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+        fontSize: 28,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.4,
         color: colorScheme.onSurface,
       ),
       headlineSmall: baseTextTheme.headlineSmall?.copyWith(
+        fontSize: 24,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.2,
         color: colorScheme.onSurface,
@@ -89,6 +93,10 @@ abstract final class AppTheme {
       ),
       bodyMedium: baseTextTheme.bodyMedium?.copyWith(
         height: 1.45,
+        color: colorScheme.onSurfaceVariant,
+      ),
+      bodySmall: baseTextTheme.bodySmall?.copyWith(
+        height: 1.4,
         color: colorScheme.onSurfaceVariant,
       ),
       labelLarge: baseTextTheme.labelLarge?.copyWith(
@@ -118,6 +126,20 @@ abstract final class AppTheme {
         scrolledUnderElevation: 1,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 72,
+        backgroundColor: colorScheme.surface,
+        indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return textTheme.labelSmall?.copyWith(
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant,
+          );
+        }),
       ),
       cardTheme: CardThemeData(
         color: colorScheme.surfaceContainerLow,

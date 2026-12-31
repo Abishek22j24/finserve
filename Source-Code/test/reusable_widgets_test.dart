@@ -18,7 +18,9 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
-  testWidgets('Reusable UI components render and respond to taps', (tester) async {
+  testWidgets('Reusable UI components render and respond to taps', (
+    tester,
+  ) async {
     var primaryTapped = false;
     var secondaryTapped = false;
     var emptyActionTapped = false;
@@ -75,6 +77,44 @@ void main() {
     expect(secondaryTapped, isTrue);
     expect(emptyActionTapped, isTrue);
   });
+
+  testWidgets(
+    'Section heading moves trailing actions below on narrow screens',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(
+            width: 280,
+            child: SectionHeading(
+              title: 'Calculation History',
+              subtitle: 'Saved monthly records',
+              trailing: IconButton(
+                tooltip: 'Refresh history',
+                onPressed: () {},
+                icon: const Icon(Icons.refresh_outlined),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Calculation History'), findsOneWidget);
+      expect(find.byTooltip('Refresh history'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byTooltip('Refresh history')).dy,
+        greaterThan(
+          tester.getBottomLeft(find.text('Saved monthly records')).dy,
+        ),
+      );
+    },
+  );
 
   testWidgets('ConfirmationDialog returns true on confirm', (tester) async {
     bool? dialogResult;

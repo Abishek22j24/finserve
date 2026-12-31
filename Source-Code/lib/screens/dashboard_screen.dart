@@ -29,6 +29,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   FoodCostRecord? _latestRecord;
   bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -45,7 +46,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _loadLatest() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
 
     final loader =
         widget.onLoadLatest ?? DatabaseService.instance.getLatestCalculation;
@@ -60,7 +64,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _latestRecord = null;
+        _errorMessage = 'Unable to load the latest saved calculation.';
         _isLoading = false;
       });
     }
@@ -115,7 +119,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onRefresh: _loadLatest,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.pagePadding,
+        padding: AppSpacing.pagePaddingFor(MediaQuery.sizeOf(context).width),
         children: [
           const DashboardHeader(),
           const SizedBox(height: AppSpacing.lg),
@@ -130,6 +134,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_errorMessage != null)
+            EmptyStateWidget(
+              icon: Icons.error_outline,
+              title: 'Unable to Load Dashboard',
+              message: _errorMessage!,
+              actionLabel: 'Try Again',
+              onAction: _loadLatest,
+            )
+          else if (record == null)
+            EmptyStateWidget(
+              icon: Icons.calculate_outlined,
+              title: 'No Saved Calculations Yet',
+              message: 'Calculate your monthly groceries and dining spend to populate your dashboard.',
+              actionLabel: 'Calculate Food Cost',
+              onAction: widget.onStartCalculate,
             )
           else ...[
             LayoutBuilder(
@@ -175,24 +195,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 );
               },
             ),
-            if (record == null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              EmptyStateWidget(
-                icon: Icons.calculate_outlined,
-                title: 'No Saved Calculations Yet',
-                message:
-                    'Calculate your monthly groceries and dining spend to populate your dashboard.',
-                actionLabel: 'Calculate Food Cost',
-                onAction: widget.onStartCalculate,
-              ),
-            ] else ...[
-              const SizedBox(height: AppSpacing.lg),
-              PrimaryButton(
-                label: 'Calculate Food Cost',
-                icon: Icons.calculate_outlined,
-                onPressed: widget.onStartCalculate,
-              ),
-            ],
+            const SizedBox(height: AppSpacing.lg),
+            PrimaryButton(
+              label: 'Calculate Food Cost',
+              icon: Icons.calculate_outlined,
+              onPressed: widget.onStartCalculate,
+            ),
           ],
         ],
       ),

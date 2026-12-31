@@ -12,10 +12,7 @@ import 'calculation_result_screen.dart';
 
 /// Main food cost calculation form screen.
 class CalculateScreen extends StatefulWidget {
-  const CalculateScreen({
-    super.key,
-    this.onCalculationSaved,
-  });
+  const CalculateScreen({super.key, this.onCalculationSaved});
 
   final VoidCallback? onCalculationSaved;
 
@@ -97,12 +94,11 @@ class _CalculateScreenState extends State<CalculateScreen> {
       behavior: HitTestBehavior.translucent,
       onTap: () => FocusScope.of(context).unfocus(),
       child: ListView(
-        padding: AppSpacing.pagePadding,
+        padding: AppSpacing.pagePaddingFor(MediaQuery.sizeOf(context).width),
         children: [
           const SectionHeading(
             title: 'Food Cost Calculator',
-            subtitle:
-                'Enter your monthly household income and food expenses to calculate your ratio',
+            subtitle: 'Enter your monthly household income and food expenses to calculate your ratio',
           ),
           const SizedBox(height: AppSpacing.lg),
           Card(
@@ -122,8 +118,9 @@ class _CalculateScreenState extends State<CalculateScreen> {
                       helperText: 'Total net monthly income for your household',
                       prefixText: '₹ ',
                       prefixIcon: Icons.account_balance_outlined,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: _currencyFormatters,
                       validator: InputValidators.validateMonthlyIncome,
                       textInputAction: TextInputAction.next,
@@ -140,8 +137,9 @@ class _CalculateScreenState extends State<CalculateScreen> {
                           'Supermarkets, produce, and household food supplies',
                       prefixText: '₹ ',
                       prefixIcon: Icons.local_grocery_store_outlined,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: _currencyFormatters,
                       validator: (value) => InputValidators.validateExpense(
                         value,
@@ -160,16 +158,16 @@ class _CalculateScreenState extends State<CalculateScreen> {
                       helperText: 'Restaurants, takeout, cafes, and delivery',
                       prefixText: '₹ ',
                       prefixIcon: Icons.restaurant_outlined,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: _currencyFormatters,
                       validator: (value) => InputValidators.validateExpense(
                         value,
                         fieldName: 'Dining expenses',
                       ),
                       textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) =>
-                          FocusScope.of(context).unfocus(),
+                      onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     LayoutBuilder(

@@ -24,10 +24,13 @@ class PrimaryButton extends StatelessWidget {
     final effectiveOnPressed = isLoading ? null : onPressed;
 
     final Widget child = isLoading
-        ? const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2.2),
+        ? Semantics(
+            label: 'Loading $label',
+            child: const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            ),
           )
         : Text(label);
 

@@ -57,7 +57,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     });
 
     final loader =
-        widget.onLoadCalculations ?? DatabaseService.instance.getAllCalculations;
+        widget.onLoadCalculations ??
+        DatabaseService.instance.getAllCalculations;
 
     try {
       final records = await loader();
@@ -88,15 +89,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final confirmed = await ConfirmationDialog.show(
       context,
       title: 'Delete Calculation?',
-      message:
-          'This will permanently remove this saved food cost calculation.',
+      message: 'This will permanently remove this saved food cost calculation.',
       confirmLabel: 'Delete',
       isDestructive: true,
     );
     if (!confirmed || !mounted) return;
 
     final deleteFn =
-        widget.onDeleteCalculation ?? DatabaseService.instance.deleteCalculation;
+        widget.onDeleteCalculation ??
+        DatabaseService.instance.deleteCalculation;
 
     try {
       await deleteFn(id);
@@ -118,8 +119,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final confirmed = await ConfirmationDialog.show(
       context,
       title: 'Clear All History?',
-      message:
-          'This will permanently delete all saved food cost calculations.',
+      message: 'This will permanently delete all saved food cost calculations.',
       confirmLabel: 'Clear All',
       isDestructive: true,
     );
@@ -179,7 +179,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       onRefresh: _loadHistory,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.pagePadding,
+        padding: AppSpacing.pagePaddingFor(MediaQuery.sizeOf(context).width),
         children: [
           SectionHeading(
             title: 'Calculation History',
@@ -190,9 +190,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 if (_records.isNotEmpty && !_isLoading)
                   TextButton.icon(
                     onPressed: _handleClearAll,
-                    style: TextButton.styleFrom(
-                      foregroundColor: colors.error,
-                    ),
+                    style: TextButton.styleFrom(foregroundColor: colors.error),
                     icon: const Icon(Icons.delete_sweep_outlined, size: 18),
                     label: const Text('Clear All'),
                   ),
@@ -211,16 +209,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_errorMessage != null)
-            _ErrorStateCard(
-              message: _errorMessage!,
-              onRetry: _loadHistory,
-            )
+            _ErrorStateCard(message: _errorMessage!, onRetry: _loadHistory)
           else if (_records.isEmpty)
             const EmptyStateWidget(
               icon: Icons.history_outlined,
               title: 'No Saved Records',
-              message:
-                  'Calculate your monthly food cost ratio and tap Save Calculation to view your history here.',
+              message: 'Calculate your monthly food cost ratio and tap Save Calculation to view your history here.',
             )
           else
             for (var i = 0; i < _records.length; i++) ...[
@@ -231,7 +225,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ? () => _handleDeleteRecord(_records[i])
                     : null,
               ),
-              if (i < _records.length - 1) const SizedBox(height: AppSpacing.md),
+              if (i < _records.length - 1)
+                const SizedBox(height: AppSpacing.md),
             ],
         ],
       ),
@@ -293,8 +288,9 @@ class _HistoryRecordCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final interpretation =
-        FoodCostInterpretation.fromRatio(record.foodCostRatio);
+    final interpretation = FoodCostInterpretation.fromRatio(
+      record.foodCostRatio,
+    );
     final badgeColor = _ratioColor(interpretation.level, colors);
 
     return Card(

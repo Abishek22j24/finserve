@@ -15,13 +15,12 @@ class AboutScreen extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return ListView(
-      padding: AppSpacing.pagePadding,
+      padding: AppSpacing.pagePaddingFor(MediaQuery.sizeOf(context).width),
       children: [
         const DomainOverviewCard(
           domain: AppConstants.domain,
           title: '${AppConstants.appName} — ${AppConstants.appSubtitle}',
-          description:
-              'A personal finance dashboard built to measure and monitor monthly household food spending relative to income.',
+          description: 'A personal finance dashboard built to measure and monitor monthly household food spending relative to income.',
         ),
         const SizedBox(height: AppSpacing.lg),
         const SectionHeading(
@@ -38,15 +37,13 @@ class AboutScreen extends StatelessWidget {
                 _InfoBlock(
                   icon: Icons.help_outline,
                   label: 'Problem Statement',
-                  text:
-                      'Calculate the percentage of monthly household income spent on food, including groceries and dining expenses.',
+                  text: 'Calculate the percentage of monthly household income spent on food, including groceries and dining expenses.',
                 ),
                 const Divider(),
                 _InfoBlock(
                   icon: Icons.check_circle_outline,
                   label: 'Expected Outcome',
-                  text:
-                      'Display total food expenditure, food cost ratio, remaining income, and a visual expense breakdown.',
+                  text: 'Display total food expenditure, food cost ratio, remaining income, and a visual expense breakdown.',
                 ),
               ],
             ),
@@ -102,26 +99,22 @@ class AboutScreen extends StatelessWidget {
               children: [
                 _StepRow(
                   step: '1',
-                  text:
-                      'Open the Calculate tab and enter monthly income, grocery expenses, and dining expenses.',
+                  text: 'Open the Calculate tab and enter monthly income, grocery expenses, and dining expenses.',
                 ),
                 Divider(),
                 _StepRow(
                   step: '2',
-                  text:
-                      'Tap Calculate to view your food cost ratio, spending indicator, and expense breakdown.',
+                  text: 'Tap Calculate to view your food cost ratio, spending indicator, and expense breakdown.',
                 ),
                 Divider(),
                 _StepRow(
                   step: '3',
-                  text:
-                      'Tap Save Calculation to store the record locally in SQLite.',
+                  text: 'Tap Save Calculation to store the record locally in SQLite.',
                 ),
                 Divider(),
                 _StepRow(
                   step: '4',
-                  text:
-                      'Review your latest summary on Dashboard or inspect and manage past entries in History.',
+                  text: 'Review your latest summary on Dashboard or inspect and manage past entries in History.',
                 ),
               ],
             ),
@@ -232,9 +225,7 @@ class _StepRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Text(text, style: theme.textTheme.bodyMedium),
-        ),
+        Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
       ],
     );
   }

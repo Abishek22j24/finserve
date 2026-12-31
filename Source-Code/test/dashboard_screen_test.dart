@@ -6,44 +6,60 @@ import 'package:finserve/screens/dashboard_screen.dart';
 import 'package:finserve/theme/app_theme.dart';
 
 void main() {
-  testWidgets('DashboardScreen displays zero values and empty state when no record exists',
-      (tester) async {
-    var calculateTapped = false;
+  testWidgets(
+    'DashboardScreen displays a focused empty state when no record exists',
+    (tester) async {
+      var calculateTapped = false;
 
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: DashboardScreen(
+              onStartCalculate: () => calculateTapped = true,
+              onLoadLatest: () async => null,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Monthly Household Income'), findsNothing);
+      expect(find.text('₹0.00'), findsNothing);
+
+      expect(find.text('No Saved Calculations Yet'), findsOneWidget);
+      await tester.tap(find.text('Calculate Food Cost'));
+      expect(calculateTapped, isTrue);
+    },
+  );
+
+  testWidgets('DashboardScreen provides retry when loading fails', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
           body: DashboardScreen(
-            onStartCalculate: () => calculateTapped = true,
-            onLoadLatest: () async => null,
+            onStartCalculate: () {},
+            onLoadLatest: () async => throw Exception('database unavailable'),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Monthly Household Income'), findsOneWidget);
-    expect(find.text('Total Food Expenditure'), findsOneWidget);
-    expect(find.text('Food Cost Ratio'), findsOneWidget);
-    expect(find.text('Remaining Income'), findsOneWidget);
-    expect(find.text('₹0.00'), findsNWidgets(3));
-    expect(find.text('0.0%'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Calculate Food Cost'),
-      200,
-      scrollable: find.byType(Scrollable),
+    expect(find.text('Unable to Load Dashboard'), findsOneWidget);
+    expect(
+      find.text('Unable to load the latest saved calculation.'),
+      findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Calculate Food Cost'));
-    await tester.pumpAndSettle();
-    expect(find.text('No Saved Calculations Yet'), findsOneWidget);
-    await tester.tap(find.text('Calculate Food Cost'));
-    expect(calculateTapped, isTrue);
+    expect(find.text('Try Again'), findsOneWidget);
   });
 
-  testWidgets('DashboardScreen displays latest saved calculation values',
-      (tester) async {
+  testWidgets('DashboardScreen displays latest saved calculation values', (
+    tester,
+  ) async {
     final latest = FoodCostRecord(
       id: 3,
       monthlyIncome: 80000,

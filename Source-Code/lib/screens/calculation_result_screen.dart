@@ -135,21 +135,22 @@ class _CalculationResultScreenState extends State<CalculationResultScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final clampedProgress = (widget.foodCostRatio / 100).clamp(0.0, 1.0);
-    final interpretation =
-        FoodCostInterpretation.fromRatio(widget.foodCostRatio);
+    final interpretation = FoodCostInterpretation.fromRatio(
+      widget.foodCostRatio,
+    );
     final indicatorColor = _indicatorColor(interpretation.level, colors);
     final indicatorIcon = _indicatorIcon(interpretation.level);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Calculation Result'),
-      ),
+      appBar: AppBar(title: const Text('Calculation Result')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 840),
             child: ListView(
-              padding: AppSpacing.pagePadding,
+              padding: AppSpacing.pagePaddingFor(
+                MediaQuery.sizeOf(context).width,
+              ),
               children: [
                 _PrimaryRatioHeroCard(
                   ratioText: _formatRatio(widget.foodCostRatio),
@@ -268,7 +269,8 @@ class _CalculationResultScreenState extends State<CalculationResultScreen> {
                   label: 'Back to Calculator',
                   icon: Icons.arrow_back_outlined,
                   isFullWidth: true,
-                  onPressed: widget.onBackToCalculate ??
+                  onPressed:
+                      widget.onBackToCalculate ??
                       () => Navigator.of(context).maybePop(),
                 ),
               ],
@@ -423,10 +425,7 @@ class _InterpretationCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              interpretation.explanation,
-              style: theme.textTheme.bodyLarge,
-            ),
+            Text(interpretation.explanation, style: theme.textTheme.bodyLarge),
             const SizedBox(height: AppSpacing.sm),
             Text(
               FoodCostInterpretation.disclaimer,
@@ -461,9 +460,7 @@ class _BreakdownRow extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: colors.primary),
         const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Text(label, style: theme.textTheme.bodyLarge),
-        ),
+        Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
         Text(
           value,
           style: theme.textTheme.titleMedium?.copyWith(

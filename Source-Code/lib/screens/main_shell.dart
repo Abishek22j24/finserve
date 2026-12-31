@@ -14,10 +14,28 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell>
+    with SingleTickerProviderStateMixin {
   int _selectedIndex = 0;
   int _dashboardRefreshTrigger = 0;
   int _historyRefreshTrigger = 0;
+  late final AnimationController _navigationTransition;
+
+  @override
+  void initState() {
+    super.initState();
+    _navigationTransition = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+      value: 1,
+    );
+  }
+
+  @override
+  void dispose() {
+    _navigationTransition.dispose();
+    super.dispose();
+  }
 
   void _selectTab(int index) {
     if (_selectedIndex == index) return;
@@ -29,6 +47,7 @@ class _MainShellState extends State<MainShell> {
         _historyRefreshTrigger++;
       }
     });
+    _navigationTransition.forward(from: 0);
   }
 
   void _handleCalculationSaved() {
@@ -60,16 +79,19 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppConstants.appName),
-      ),
+      appBar: AppBar(title: const Text(AppConstants.appName)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 840),
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: screens,
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 0.72, end: 1).animate(
+                CurvedAnimation(
+                  parent: _navigationTransition,
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+              child: IndexedStack(index: _selectedIndex, children: screens),
             ),
           ),
         ),

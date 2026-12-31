@@ -20,4 +20,13 @@ abstract final class AppSpacing {
     horizontal: md,
     vertical: 14,
   );
+
+  static EdgeInsets pagePaddingFor(double width) => EdgeInsets.symmetric(
+    horizontal: width < 360
+        ? md
+        : width < 600
+        ? 20
+        : lg,
+    vertical: lg,
+  );
 }
