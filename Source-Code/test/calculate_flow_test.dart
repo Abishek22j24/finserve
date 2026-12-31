@@ -25,6 +25,14 @@ void main() {
 
     expect(find.text('Calculation Result'), findsOneWidget);
     expect(find.text('24.0%'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('₹12000.00'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pump();
+
     expect(find.text('₹12000.00'), findsOneWidget);
     expect(find.text('₹38000.00'), findsOneWidget);
 

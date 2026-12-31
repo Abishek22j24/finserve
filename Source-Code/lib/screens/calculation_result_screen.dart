@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/food_cost_interpretation.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/financial_summary_card.dart';
@@ -31,10 +32,30 @@ class CalculationResultScreen extends StatelessWidget {
 
   String _formatRatio(double ratio) => '${ratio.toStringAsFixed(1)}%';
 
-  String _ratioLabel(double ratio) {
-    if (ratio <= 15) return 'Low Spend';
-    if (ratio <= 30) return 'Balanced';
-    return 'High Spend';
+  Color _indicatorColor(FoodSpendingLevel level, ColorScheme colors) {
+    switch (level) {
+      case FoodSpendingLevel.lower:
+        return colors.secondary;
+      case FoodSpendingLevel.moderate:
+        return colors.primary;
+      case FoodSpendingLevel.higher:
+        return const Color(0xFFB45309);
+      case FoodSpendingLevel.veryHigh:
+        return colors.error;
+    }
+  }
+
+  IconData _indicatorIcon(FoodSpendingLevel level) {
+    switch (level) {
+      case FoodSpendingLevel.lower:
+        return Icons.check_circle_outline;
+      case FoodSpendingLevel.moderate:
+        return Icons.info_outline;
+      case FoodSpendingLevel.higher:
+        return Icons.trending_up_outlined;
+      case FoodSpendingLevel.veryHigh:
+        return Icons.warning_amber_rounded;
+    }
   }
 
   @override
@@ -42,6 +63,9 @@ class CalculationResultScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final clampedProgress = (foodCostRatio / 100).clamp(0.0, 1.0);
+    final interpretation = FoodCostInterpretation.fromRatio(foodCostRatio);
+    final indicatorColor = _indicatorColor(interpretation.level, colors);
+    final indicatorIcon = _indicatorIcon(interpretation.level);
 
     return Scaffold(
       appBar: AppBar(
@@ -56,10 +80,21 @@ class CalculationResultScreen extends StatelessWidget {
               children: [
                 _PrimaryRatioHeroCard(
                   ratioText: _formatRatio(foodCostRatio),
-                  statusLabel: _ratioLabel(foodCostRatio),
+                  statusLabel: interpretation.category,
                   progress: clampedProgress,
                   totalFoodText: _formatInr(totalFoodExpenditure),
                   incomeText: _formatInr(monthlyIncome),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeading(
+                  title: 'Spending Indicator',
+                  subtitle: 'Illustrative ratio category',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _InterpretationCard(
+                  interpretation: interpretation,
+                  indicatorColor: indicatorColor,
+                  indicatorIcon: indicatorIcon,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 const SectionHeading(
@@ -250,6 +285,69 @@ class _PrimaryRatioHeroCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _InterpretationCard extends StatelessWidget {
+  const _InterpretationCard({
+    required this.interpretation,
+    required this.indicatorColor,
+    required this.indicatorIcon,
+  });
+
+  final FoodCostInterpretation interpretation;
+  final Color indicatorColor;
+  final IconData indicatorIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: AppSpacing.cardPadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: indicatorColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                  child: Icon(indicatorIcon, size: 20, color: indicatorColor),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    interpretation.category,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: indicatorColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              interpretation.explanation,
+              style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              FoodCostInterpretation.disclaimer,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

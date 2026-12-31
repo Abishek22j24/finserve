@@ -27,7 +27,20 @@ void main() {
     expect(find.text('Calculation Result'), findsOneWidget);
     expect(find.text('Food Cost Ratio'), findsOneWidget);
     expect(find.text('24.0%'), findsOneWidget);
-    expect(find.text('Balanced'), findsOneWidget);
+    expect(find.text('Moderate Food Spending'), findsNWidgets(2));
+    expect(
+      find.text(
+        'Illustrative spending indicator only — not a universal financial recommendation.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Total Food Expenditure'),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
+    await tester.pump();
 
     expect(find.text('Total Food Expenditure'), findsOneWidget);
     expect(find.text('₹12000.00'), findsOneWidget);
