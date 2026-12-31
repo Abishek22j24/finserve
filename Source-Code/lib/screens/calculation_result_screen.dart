@@ -22,6 +22,7 @@ class CalculationResultScreen extends StatefulWidget {
     required this.remainingIncome,
     this.onBackToCalculate,
     this.onSaveRecord,
+    this.isAlreadySaved = false,
   });
 
   final double monthlyIncome;
@@ -32,6 +33,7 @@ class CalculationResultScreen extends StatefulWidget {
   final double remainingIncome;
   final VoidCallback? onBackToCalculate;
   final Future<int> Function(FoodCostRecord record)? onSaveRecord;
+  final bool isAlreadySaved;
 
   @override
   State<CalculationResultScreen> createState() =>
@@ -40,7 +42,7 @@ class CalculationResultScreen extends StatefulWidget {
 
 class _CalculationResultScreenState extends State<CalculationResultScreen> {
   bool _isSaving = false;
-  bool _isSaved = false;
+  late bool _isSaved = widget.isAlreadySaved;
 
   String _formatInr(double amount) => '₹${amount.toStringAsFixed(2)}';
 

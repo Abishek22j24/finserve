@@ -16,21 +16,27 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
-
-  late final List<Widget> _screens = [
-    DashboardScreen(onStartCalculate: () => _selectTab(1)),
-    const CalculateScreen(),
-    const HistoryScreen(),
-    const AboutScreen(),
-  ];
+  int _historyRefreshTrigger = 0;
 
   void _selectTab(int index) {
     if (_selectedIndex == index) return;
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+      if (index == 2) {
+        _historyRefreshTrigger++;
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      DashboardScreen(onStartCalculate: () => _selectTab(1)),
+      const CalculateScreen(),
+      HistoryScreen(refreshTrigger: _historyRefreshTrigger),
+      const AboutScreen(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppConstants.appName),
@@ -41,7 +47,7 @@ class _MainShellState extends State<MainShell> {
             constraints: const BoxConstraints(maxWidth: 840),
             child: IndexedStack(
               index: _selectedIndex,
-              children: _screens,
+              children: screens,
             ),
           ),
         ),
