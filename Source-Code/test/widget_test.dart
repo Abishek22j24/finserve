@@ -6,6 +6,7 @@ import 'package:finserve/app.dart';
 void main() {
   testWidgets('Navigation shell renders all 4 tabs and switches destinations', (tester) async {
     await tester.pumpWidget(const FinserveApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('finserve'), findsWidgets);
     expect(
@@ -21,7 +22,7 @@ void main() {
     expect(find.text('Total Food Expenditure'), findsOneWidget);
     expect(find.text('Food Cost Ratio'), findsOneWidget);
     expect(find.text('Remaining Income'), findsOneWidget);
-    expect(find.text(r'$0.00'), findsNWidgets(3));
+    expect(find.text('₹0.00'), findsNWidgets(3));
     expect(find.text('0.0%'), findsOneWidget);
 
     await tester.tap(find.text('Calculate'));
@@ -49,13 +50,13 @@ void main() {
     expect(find.text('Formula'), findsOneWidget);
 
     await tester.tap(find.text('Dashboard'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Monthly Snapshot'), findsOneWidget);
     expect(find.text('Monthly Household Income'), findsOneWidget);
     expect(find.text('Total Food Expenditure'), findsOneWidget);
     expect(find.text('Food Cost Ratio'), findsOneWidget);
     expect(find.text('Remaining Income'), findsOneWidget);
-    expect(find.text(r'$0.00'), findsNWidgets(3));
+    expect(find.text('₹0.00'), findsNWidgets(3));
     expect(find.text('0.0%'), findsOneWidget);
   });
 }

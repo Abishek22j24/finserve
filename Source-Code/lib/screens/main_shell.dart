@@ -16,23 +16,36 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
+  int _dashboardRefreshTrigger = 0;
   int _historyRefreshTrigger = 0;
 
   void _selectTab(int index) {
     if (_selectedIndex == index) return;
     setState(() {
       _selectedIndex = index;
-      if (index == 2) {
+      if (index == 0) {
+        _dashboardRefreshTrigger++;
+      } else if (index == 2) {
         _historyRefreshTrigger++;
       }
+    });
+  }
+
+  void _handleCalculationSaved() {
+    setState(() {
+      _dashboardRefreshTrigger++;
+      _historyRefreshTrigger++;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(onStartCalculate: () => _selectTab(1)),
-      const CalculateScreen(),
+      DashboardScreen(
+        onStartCalculate: () => _selectTab(1),
+        refreshTrigger: _dashboardRefreshTrigger,
+      ),
+      CalculateScreen(onCalculationSaved: _handleCalculationSaved),
       HistoryScreen(refreshTrigger: _historyRefreshTrigger),
       const AboutScreen(),
     ];

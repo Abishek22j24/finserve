@@ -23,6 +23,7 @@ class CalculationResultScreen extends StatefulWidget {
     required this.remainingIncome,
     this.onBackToCalculate,
     this.onSaveRecord,
+    this.onSaved,
     this.isAlreadySaved = false,
   });
 
@@ -34,6 +35,7 @@ class CalculationResultScreen extends StatefulWidget {
   final double remainingIncome;
   final VoidCallback? onBackToCalculate;
   final Future<int> Function(FoodCostRecord record)? onSaveRecord;
+  final VoidCallback? onSaved;
   final bool isAlreadySaved;
 
   @override
@@ -100,6 +102,7 @@ class _CalculationResultScreenState extends State<CalculationResultScreen> {
         _isSaving = false;
         _isSaved = true;
       });
+      widget.onSaved?.call();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Calculation saved to history.'),

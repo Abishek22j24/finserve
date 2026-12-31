@@ -12,7 +12,12 @@ import 'calculation_result_screen.dart';
 
 /// Main food cost calculation form screen.
 class CalculateScreen extends StatefulWidget {
-  const CalculateScreen({super.key});
+  const CalculateScreen({
+    super.key,
+    this.onCalculationSaved,
+  });
+
+  final VoidCallback? onCalculationSaved;
 
   @override
   State<CalculateScreen> createState() => _CalculateScreenState();
@@ -80,6 +85,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
           totalFoodExpenditure: result.totalFoodExpenditure,
           foodCostRatio: result.foodCostRatio,
           remainingIncome: result.remainingIncome,
+          onSaved: widget.onCalculationSaved,
         ),
       ),
     );
